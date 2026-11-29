@@ -109,7 +109,9 @@ class DocumentIn(BaseModel):
     """
 
     document_type: DocumentType  # si no es uno de los 4 tipos, Pydantic responde 422
-    document_number: Annotated[str, required_text(20, "El documento es obligatorio")]
+    # 30 antes de normalizar (puede traer puntos y espacios); el patrón de cada tipo limita
+    # el valor normalizado a 20 como máximo, que es lo que cabe en la columna documento_id
+    document_number: Annotated[str, required_text(30, "El documento es obligatorio")]
 
     @field_validator("document_number")
     @classmethod

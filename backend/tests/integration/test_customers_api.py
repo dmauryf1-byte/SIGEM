@@ -151,6 +151,9 @@ def test_validacion_responde_422_con_el_campo(login_as: LoginAs, field: str, val
         ("Pasaporte", "AB123456", True),
         ("Pasaporte", "AB-123", False),
         ("NIT", "900123456", True),
+        ("NIT", "900.123.456.789.012-3", True),  # 21 con puntos, 17 normalizado: cabe
+        ("NIT", "9" * 16, False),  # más de 15 dígitos
+        ("Pasaporte", "A" * 21, False),  # más de 20 caracteres
     ],
 )
 def test_documento_segun_su_tipo(
