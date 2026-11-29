@@ -3,6 +3,7 @@ import {
   debounce,
   documentLabel,
   iconButton,
+  money,
   renderPager,
   renderRows,
   statusBadge,
@@ -132,5 +133,13 @@ describe('celdas comunes', () => {
     expect(documentLabel('Otro', '1')).toBe('Otro 1');
     expect(strongCell('<b>Ana</b>').textContent).toBe('<b>Ana</b>');
     expect(strongCell('Ana').className).toBe('cell-strong');
+  });
+});
+
+describe('money', () => {
+  it('formatea pesos con separador de miles y sin decimales', () => {
+    expect(money('28500.00')).toBe('$28.500');
+    expect(money('2345000')).toBe('$2.345.000');
+    expect(money('0.00')).toBe('$0');
   });
 });
