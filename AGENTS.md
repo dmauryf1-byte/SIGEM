@@ -144,7 +144,7 @@ cd frontend && npm run lint && npm run format:check && npm run test -- --run
 cd frontend && npx playwright test
 ```
 
-**Ejecutar la app en local:** `docker compose up -d mysql`, luego `cd backend && uv run uvicorn app.main:app --port 8000` y, en otra terminal, `cd web && uv run flask --app app run --port 5000` → http://127.0.0.1:5000/
+**Ejecutar la app en local:** `docker compose up -d mysql`, luego `cd backend && uv run python -m uvicorn app.main:app --port 8000` y, en otra terminal, `cd web && uv run python -m flask --app app run --port 5000` → http://127.0.0.1:5000/
 
 **Definition of Done:** criterios de aceptación cumplidos · tests nuevos en verde · comandos anteriores en verde · migración incluida si aplica · documentación actualizada si aplica · revisión cruzada hecha · el humano entiende el cambio.
 

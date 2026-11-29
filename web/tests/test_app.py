@@ -133,3 +133,18 @@ def test_backend_apagado_responde_502_con_el_formato_de_error(
     assert response.status_code == 502
     assert response.json is not None
     assert response.json["errors"][0]["code"] == "api_unavailable"
+
+
+def test_backend_lento_responde_502_con_el_formato_de_error(
+    client: FlaskClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Si FastAPI tarda más que el timeout, urlopen lanza TimeoutError (no URLError)
+    def fake_urlopen(req: Any, timeout: int) -> FakeUpstream:
+        raise TimeoutError("timed out")
+
+    monkeypatch.setattr(web, "urlopen", fake_urlopen)
+    response = client.get("/api/v1/health")
+
+    assert response.status_code == 502
+    assert response.json is not None
+    assert response.json["errors"][0]["code"] == "api_unavailable"

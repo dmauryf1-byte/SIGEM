@@ -5,7 +5,7 @@ Qué hace este archivo:
 2. Entrega los estilos (css/) y el código JavaScript (js/).
 3. Pasa las llamadas /api/... al backend de FastAPI, que es quien habla con MySQL.
 
-Cómo se ejecuta:  cd web  y luego  uv run flask --app app run --port 5000
+Cómo se ejecuta:  cd web  y luego  uv run python -m flask --app app run --port 5000
 """
 
 import os
@@ -93,8 +93,8 @@ def api(path: str) -> Response | tuple[Response, int]:
             status, upstream_headers, body = upstream.status, upstream.headers, upstream.read()
     except HTTPError as error:
         status, upstream_headers, body = error.code, error.headers, error.read()
-    except URLError:
-        # El backend está apagado: respondemos con el formato de error de AGENTS.md §4
+    except (URLError, TimeoutError):
+        # El backend está apagado o tardó más de 15 s: respondemos con el formato de AGENTS.md §4
         message = "No se pudo conectar con el servidor de SIGEM. Intenta de nuevo."
         error_body = {"errors": [{"field": None, "code": "api_unavailable", "message": message}]}
         return jsonify(error_body), 502

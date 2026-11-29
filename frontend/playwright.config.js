@@ -13,12 +13,12 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'uv run --directory ../backend uvicorn app.main:app --port 8000',
+      command: 'uv run --directory ../backend python -m uvicorn app.main:app --port 8000',
       url: 'http://127.0.0.1:8000/api/v1/health',
       reuseExistingServer: true,
     },
     {
-      command: 'uv run --directory ../web flask --app app run --port 5000',
+      command: 'uv run --directory ../web python -m flask --app app run --port 5000',
       url: 'http://127.0.0.1:5000/',
       reuseExistingServer: true,
     },
