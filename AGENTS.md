@@ -163,4 +163,5 @@ cd frontend && npx playwright test
 - **SIGEM-018 mergeada** (#6): las 7 tablas del negocio del diagrama del humano, en español ([ADR-0003](docs/adr/0003-modelo-de-datos-en-espanol.md)); SIGEM-005 a 010 ya no crean tablas.
 - **SIGEM-019 mergeada** (#5, con la revisión adversarial de Codex atendida): Flask sirve el frontend y reenvía `/api` a FastAPI ([ADR-0004](docs/adr/0004-flask-sirve-el-frontend.md)); todas las pantallas del prototipo con el diseño de Figma (Clientes, Productos, Vendedores, Proveedores, Facturas, Nueva factura, Pagos, Reportes, Usuarios). Los listados se ven vacíos y los formularios validan, pero guardar llega con la API de cada módulo (005–012, 017).
 - **SIGEM-020:** comentarios didácticos en todo el backend (solo documentación). El código nuevo sigue ese estilo: cada archivo y sección explica para qué sirve.
-- **Siguiente:** SIGEM-017 (pantalla Usuarios) o SIGEM-005 (Clientes); decide el humano.
+- **SIGEM-005 completada:** API `/api/v1/customers` (paginación, búsqueda, filtro por estado, crear, editar; desactivar/activar solo Administrador) y pantalla Clientes conectada. `core/pagination.py` y `frontend/js/shared/list.js` quedan para 006–008.
+- **Siguiente:** SIGEM-006 (Productos e inventario), en el orden de `docs/PLAN.md`.

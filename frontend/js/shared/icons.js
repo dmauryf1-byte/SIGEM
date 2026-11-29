@@ -73,6 +73,34 @@ const SHAPES = {
     ['polyline', { points: '7 10 12 15 17 10' }],
     ['line', { x1: 12, y1: 15, x2: 12, y2: 3 }],
   ],
+  // Acciones de las filas de las tablas: ver, editar, desactivar y activar
+  eye: [
+    ['path', { d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z' }],
+    ['circle', { cx: 12, cy: 12, r: 3 }],
+  ],
+  edit: [
+    ['path', { d: 'M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7' }],
+    ['path', { d: 'M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z' }],
+  ],
+  slash: [
+    ['circle', { cx: 12, cy: 12, r: 10 }],
+    ['line', { x1: 4.93, y1: 4.93, x2: 19.07, y2: 19.07 }],
+  ],
+  checkCircle: [
+    ['path', { d: 'M22 11.08V12a10 10 0 11-5.93-9.14' }],
+    ['polyline', { points: '22 4 12 14.01 9 11.01' }],
+  ],
+  // Ventana de confirmación
+  alertTriangle: [
+    [
+      'path',
+      {
+        d: 'M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z',
+      },
+    ],
+    ['line', { x1: 12, y1: 9, x2: 12, y2: 13 }],
+    ['line', { x1: 12, y1: 17, x2: 12.01, y2: 17 }],
+  ],
 };
 
 // ─── Crear un ícono ─────────────────────────────────────────────────────────

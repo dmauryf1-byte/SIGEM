@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  confirmDialog,
+  fillForm,
+  readForm,
+  renderDetails,
   setupChips,
   setupModals,
   setupPendingForm,
   setupTabs,
+  showServerErrors,
   validateForm,
 } from '../../js/shared/ui.js';
 
@@ -167,5 +172,103 @@ describe('chips y pestañas', () => {
 
     expect(panels[0].hidden).toBe(true);
     expect(panels[1].hidden).toBe(false);
+  });
+});
+
+describe('leer, llenar y errores del backend', () => {
+  function field(name, id, tag = 'input') {
+    const node = document.createElement(tag);
+    node.name = name;
+    node.id = id;
+    const error = document.createElement('div');
+    error.id = `${id}-error`;
+    error.hidden = true;
+    form.append(node, error);
+    return [node, error];
+  }
+
+  it('readForm devuelve los valores por name y fillForm los pone (null como vacío)', () => {
+    const [nombre] = field('name', 'nombre');
+    const [ciudad] = field('city', 'ciudad');
+
+    fillForm(form, { name: 'Ana', city: null, ignored: 'x' });
+    expect(nombre.value).toBe('Ana');
+    expect(ciudad.value).toBe('');
+
+    nombre.value = 'Beatriz';
+    expect(readForm(form)).toEqual({ name: 'Beatriz', city: '' });
+  });
+
+  it('showServerErrors pinta cada error bajo su campo y devuelve los que no tienen campo', () => {
+    const [documento, documentoError] = field('document_number', 'documento_id');
+
+    const leftover = showServerErrors(form, [
+      { field: 'document_number', code: 'taken', message: 'Ya existe' },
+      { field: null, code: 'x', message: 'Error general' },
+      { field: 'no_existe', code: 'y', message: 'Otro' },
+    ]);
+
+    expect(documentoError.textContent).toBe('Ya existe');
+    expect(documentoError.hidden).toBe(false);
+    expect(documento.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(documento);
+    expect(leftover).toEqual(['Error general', 'Otro']);
+  });
+});
+
+describe('confirmDialog', () => {
+  it('Confirmar resuelve true, quita el modal y devuelve el foco', async () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    trigger.focus();
+
+    const answer = confirmDialog({ message: '¿Desactivar a Ana?', confirmLabel: 'Desactivar' });
+    const dialog = document.querySelector('[role="alertdialog"]');
+    expect(dialog.textContent).toContain('¿Desactivar a Ana?');
+    expect(document.activeElement.textContent).toBe('Desactivar');
+
+    document.activeElement.click();
+    await expect(answer).resolves.toBe(true);
+    expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('Cancelar o Escape resuelven false; danger usa el botón rojo', async () => {
+    const first = confirmDialog({ message: 'a', danger: true });
+    expect(document.querySelector('.btn-danger')).not.toBeNull();
+    [...document.querySelectorAll('button')].find((b) => b.textContent === 'Cancelar').click();
+    await expect(first).resolves.toBe(false);
+
+    const second = confirmDialog({ message: 'b' });
+    document.activeElement.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    await expect(second).resolves.toBe(false);
+  });
+
+  it('el mensaje se pinta como texto', async () => {
+    const answer = confirmDialog({ message: '<b>x</b>' });
+    expect(document.querySelector('[role="alertdialog"] b')).toBeNull();
+    document.activeElement.click();
+    await answer;
+  });
+});
+
+describe('renderDetails', () => {
+  it('pinta pares etiqueta/valor; los vacíos se muestran con guion', () => {
+    const box = document.createElement('div');
+    const badge = document.createElement('span');
+
+    renderDetails(box, [
+      ['Nombre', 'Ana'],
+      ['Ciudad', null],
+      ['Estado', badge],
+    ]);
+
+    const labels = [...box.querySelectorAll('dt')].map((dt) => dt.textContent);
+    const values = [...box.querySelectorAll('dd')];
+    expect(labels).toEqual(['Nombre', 'Ciudad', 'Estado']);
+    expect(values[1].textContent).toBe('—');
+    expect(values[2].firstChild).toBe(badge);
   });
 });

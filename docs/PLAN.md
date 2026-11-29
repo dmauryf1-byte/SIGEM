@@ -11,7 +11,7 @@
 | 002 | Estructura del backend | FastAPI + MySQL en Docker; `GET /api/v1/health` 200/503 con tests | — | |
 | 003 | Esqueleto del frontend | `frontend/` servido por FastAPI; `css/sigem.css` con los tokens de DESIGN.md; layout (sidebar + barra superior) y login **solo visuales**, iguales a Figma; ESLint, Prettier, Vitest y Playwright | 002 | |
 | 004 | Usuarios y autenticación | Tabla `users`, Argon2, JWT en cookie `HttpOnly` + refresh, RBAC (Administrador / Vendedor), login real | 003 | ✔ auth |
-| 005 | Clientes | CRUD + desactivar, listado paginado y búsqueda; pantalla igual a Figma | 004 | |
+| 005 | Clientes ✅ | CRUD + desactivar, listado paginado y búsqueda; pantalla igual a Figma ([spec](specs/SIGEM-005.md)) | 004 | |
 | 006 | Productos e inventario | CRUD, IVA por producto (0/5/19 %), `CHECK (stock >= 0)`, ajuste manual de stock con motivo | 004 | ✔ inventory |
 | 007 | Vendedores | CRUD + desactivar | 004 | |
 | 008 | Proveedores | CRUD + desactivar, listado paginado y búsqueda; sin pantalla en Figma: reutiliza el patrón de lista de Vendedores | 004 | |

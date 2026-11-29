@@ -1,4 +1,5 @@
-// Migra la BD de desarrollo y prepara el usuario "e2e" (Vendedor) con una contraseña aleatoria por corrida
+// Migra la BD de desarrollo y prepara los usuarios "e2e" (Vendedor) y "e2e-admin" (Administrador)
+// con una contraseña aleatoria por corrida
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 
@@ -12,10 +13,14 @@ from app.modules.users.models import Role
 
 password = os.environ["E2E_PASSWORD"]
 with SessionLocal() as session:
-    if users.get_by_username(session, "e2e") is None:
-        users.create_user(session, username="e2e", full_name="Prueba E2E", password=password, role=Role.SELLER)
-    else:
-        auth.reset_password(session, "e2e", password, utcnow())
+    for username, full_name, role in [
+        ("e2e", "Prueba E2E", Role.SELLER),
+        ("e2e-admin", "Admin E2E", Role.ADMIN),
+    ]:
+        if users.get_by_username(session, username) is None:
+            users.create_user(session, username=username, full_name=full_name, password=password, role=role)
+        else:
+            auth.reset_password(session, username, password, utcnow())
 `;
 
 export default function globalSetup() {
