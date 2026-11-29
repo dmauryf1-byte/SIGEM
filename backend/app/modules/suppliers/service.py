@@ -97,3 +97,24 @@ def set_active(session: Session, id_proveedor: int, active: bool) -> Proveedor:
     proveedor.activo = active
     session.commit()
     return proveedor
+
+
+# ---------------------------------------------------------------- para otros módulos
+# Productos (SIGEM-006) usa estas funciones; nunca el repository de proveedores (AGENTS.md §2).
+
+
+def ensure_assignable(session: Session, id_proveedor: int, *, must_be_active: bool) -> None:
+    """Valida que se pueda asignar ese proveedor a un producto; si no, 422 en `supplier_id`."""
+    proveedor = repository.get_by_id(session, id_proveedor)
+    if proveedor is None:
+        raise AppError(422, "supplier_not_found", "El proveedor no existe", field="supplier_id")
+    if must_be_active and not proveedor.activo:
+        raise AppError(422, "supplier_inactive", "El proveedor está inactivo", field="supplier_id")
+
+
+def names_by_id(session: Session, ids: set[int]) -> dict[int, str]:
+    return repository.names_by_id(session, ids)
+
+
+def ids_matching(session: Session, query: str) -> list[int]:
+    return repository.ids_matching(session, query)

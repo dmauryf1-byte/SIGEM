@@ -47,6 +47,11 @@ def get_by_id(session: Session, user_id: int) -> User | None:
     return repository.get_by_id(session, user_id)
 
 
+def names_by_id(session: Session, ids: set[int]) -> dict[int, str]:
+    """Nombres completos por id: el inventario los usa para mostrar quién hizo cada ajuste."""
+    return repository.names_by_id(session, ids)
+
+
 def get_by_username(session: Session, username: str) -> User | None:
     return repository.get_by_username(session, username.strip())  # strip quita espacios
 

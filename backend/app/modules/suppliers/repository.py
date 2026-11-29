@@ -45,3 +45,26 @@ def list_page(
         .limit(limit)
     ).all()
     return list(rows), total
+
+
+def names_by_id(session: Session, ids: set[int]) -> dict[int, str]:
+    """{id_proveedor: razón social} de los proveedores pedidos (para mostrar en otras tablas)."""
+    if not ids:
+        return {}
+    rows = session.execute(
+        select(Proveedor.id_proveedor, Proveedor.razon_social).where(
+            Proveedor.id_proveedor.in_(ids)
+        )
+    )
+    return {row.id_proveedor: row.razon_social for row in rows}
+
+
+def ids_matching(session: Session, query: str) -> list[int]:
+    """Ids de los proveedores cuya razón social contiene el texto (comodines literales)."""
+    return list(
+        session.scalars(
+            select(Proveedor.id_proveedor).where(
+                Proveedor.razon_social.contains(query, autoescape=True)
+            )
+        )
+    )

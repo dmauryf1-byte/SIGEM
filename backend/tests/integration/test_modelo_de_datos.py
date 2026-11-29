@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import Base
 from app.modules.customers import models as _customers  # noqa: F401  registran las tablas en Base
+from app.modules.inventory import models as _inventory  # noqa: F401
 from app.modules.invoices import models as _invoices  # noqa: F401
 from app.modules.payments import models as _payments  # noqa: F401
 from app.modules.products import models as _products  # noqa: F401

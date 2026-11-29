@@ -20,6 +20,7 @@ from app.core.db import Base
 # con tablas, hay que importarlo aquí para que Alembic lo vea.
 from app.modules.auth import models as auth_models  # noqa: F401  registra las tablas en Base
 from app.modules.customers import models as customers_models  # noqa: F401
+from app.modules.inventory import models as inventory_models  # noqa: F401
 from app.modules.invoices import models as invoices_models  # noqa: F401
 from app.modules.payments import models as payments_models  # noqa: F401
 from app.modules.products import models as products_models  # noqa: F401
