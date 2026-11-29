@@ -1,3 +1,14 @@
+"""Punto de entrada de la API de SIGEM (FastAPI).
+
+Aquí se "arma" la aplicación: se crea el objeto FastAPI, se registran los manejadores de errores
+y se conectan los routers de cada módulo. Uvicorn arranca este archivo:
+    uv run uvicorn app.main:app --port 8000
+                  ^^^^^^^^ ^^^
+                  archivo  variable `app` de abajo
+
+Para agregar un módulo nuevo (ej. clientes): crear su router.py y sumarlo con include_router.
+"""
+
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
@@ -7,7 +18,16 @@ from app.modules.auth.router import router as auth_router
 
 # Solo la API: las páginas las sirve Flask (web/app.py) y le reenvía /api (ADR-0004)
 app = FastAPI(title="SIGEM API", version="0.1.0")
-app.add_exception_handler(AppError, app_error_handler)
-app.add_exception_handler(RequestValidationError, validation_error_handler)
+
+# --- Manejadores de errores ---
+# Convierten cualquier error en el formato único {"errors": [...]} (AGENTS.md §4),
+# así el frontend siempre sabe cómo leer un error.
+app.add_exception_handler(AppError, app_error_handler)  # errores de negocio que lanzamos nosotros
+app.add_exception_handler(RequestValidationError, validation_error_handler)  # datos mal enviados
+
+# --- Rutas ---
+# Todas cuelgan de /api/v1. Ej.: el router de auth define /auth/login → /api/v1/auth/login
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
+# Cuando exista el módulo de clientes (SIGEM-005) se agrega aquí:
+# app.include_router(customers_router, prefix="/api/v1")

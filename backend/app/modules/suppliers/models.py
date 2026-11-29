@@ -1,3 +1,8 @@
+"""Tabla `proveedor`: a quién se le compran los productos (API en SIGEM-007).
+
+Igual que clientes: con historial no se borra, se desactiva (`activo = False`).
+"""
+
 from datetime import datetime
 
 from sqlalchemy import DateTime, String, UniqueConstraint, func, true
@@ -8,6 +13,7 @@ from app.core.db import Base
 
 class Proveedor(Base):
     __tablename__ = "proveedor"
+    # Tipo + número de documento no se repiten (ej. NIT 900123456)
     __table_args__ = (
         UniqueConstraint("tipo_documento", "documento_id", name="uq_proveedor_documento"),
     )
