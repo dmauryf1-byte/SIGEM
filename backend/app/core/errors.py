@@ -40,6 +40,19 @@ async def app_error_handler(_: Request, exc: Exception) -> JSONResponse:
     )
 
 
+# Mensajes en español para los errores estándar de Pydantic más comunes. Los validadores
+# propios de cada schema ya traen su mensaje en español (PydanticCustomError).
+SPANISH_MESSAGES = {
+    "missing": "Este campo es obligatorio",
+    "enum": "Elige una opción de la lista",
+    "literal_error": "Elige una opción de la lista",
+    "string_type": "Debe ser un texto",
+    "int_parsing": "Debe ser un número entero",
+    "greater_than_equal": "El valor es demasiado pequeño",
+    "less_than_equal": "El valor es demasiado grande",
+}
+
+
 async def validation_error_handler(_: Request, exc: Exception) -> JSONResponse:
     """Errores de Pydantic con el mismo formato único (AGENTS.md §4).
 
@@ -50,7 +63,11 @@ async def validation_error_handler(_: Request, exc: Exception) -> JSONResponse:
         raise exc
     errors = [
         # e["loc"] es la ruta del campo, ej. ("body", "username"): el último elemento es el campo
-        {"field": str(e["loc"][-1]) if e["loc"] else None, "code": e["type"], "message": e["msg"]}
+        {
+            "field": str(e["loc"][-1]) if e["loc"] else None,
+            "code": e["type"],
+            "message": SPANISH_MESSAGES.get(e["type"], e["msg"]),
+        }
         for e in exc.errors()
     ]
     return JSONResponse(status_code=422, content={"errors": errors})
