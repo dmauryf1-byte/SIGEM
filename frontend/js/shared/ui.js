@@ -1,5 +1,6 @@
 // Piezas de interfaz que usan todas las pantallas: modales, validación de formularios,
 // avisos, botones de filtro y pestañas. Nada de innerHTML: solo textContent (AGENTS.md §5.7).
+import { icon } from './icons.js';
 
 // ─── Modales (ventanas emergentes) ──────────────────────────────────────────
 // Guardamos qué botón abrió el modal para devolverle el foco al cerrarlo (accesibilidad)
@@ -91,6 +92,133 @@ export function setupForm(form, onValid) {
     event.preventDefault();
     if (validateForm(form)) onValid(form);
   });
+}
+
+// ─── Leer y llenar formularios ──────────────────────────────────────────────
+// El atributo name de cada campo es el nombre que espera la API (ej. name="document_number"),
+// así el objeto que devuelve readForm se puede enviar tal cual.
+export function readForm(form) {
+  const values = {};
+  for (const input of form.querySelectorAll('input[name], select[name], textarea[name]')) {
+    values[input.name] = input.value;
+  }
+  return values;
+}
+
+// Pone en cada campo el valor que trae el objeto (null o undefined quedan vacíos)
+export function fillForm(form, values) {
+  for (const input of form.querySelectorAll('input[name], select[name], textarea[name]')) {
+    if (input.name in values) input.value = values[input.name] ?? '';
+  }
+}
+
+// ─── Errores que devuelve el backend ────────────────────────────────────────
+// errors es la lista del formato único: [{ field, code, message }] (AGENTS.md §4).
+// Cada error con campo se pinta debajo de ese campo; los demás se devuelven para
+// mostrarlos en un aviso general.
+export function showServerErrors(form, errors) {
+  const leftover = [];
+  let firstInvalid = null;
+  for (const { field, message } of errors) {
+    const input = field ? form.querySelector(`[name="${CSS.escape(field)}"]`) : null;
+    if (!input) {
+      leftover.push(message);
+      continue;
+    }
+    showFieldError(input, message);
+    firstInvalid ??= input;
+  }
+  firstInvalid?.focus();
+  return leftover;
+}
+
+// ─── Ventana de confirmación ────────────────────────────────────────────────
+// Pregunta antes de una acción importante. Devuelve una promesa: true si confirma,
+// false si cancela (botón, Escape o clic fuera). danger = botón rojo.
+// Se usa así:  if (await confirmDialog({ message: '¿Desactivar?' })) { ... }
+export function confirmDialog({
+  title = 'Confirmación',
+  message,
+  confirmLabel = 'Confirmar',
+  danger = false,
+}) {
+  const previous = document.activeElement;
+  return new Promise((resolve) => {
+    const make = (tag, className, text) => {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+
+    const overlay = make('div', 'modal-overlay');
+    const box = make('div', 'modal-box confirm-box');
+    box.setAttribute('role', 'alertdialog');
+    box.setAttribute('aria-modal', 'true');
+    const heading = make('h2', 'confirm-title', title);
+    heading.id = 'confirm-title';
+    const text = make('p', 'confirm-message', message);
+    text.id = 'confirm-message';
+    box.setAttribute('aria-labelledby', heading.id);
+    box.setAttribute('aria-describedby', text.id);
+
+    const iconWrap = make('div', danger ? 'confirm-icon danger' : 'confirm-icon');
+    iconWrap.append(icon('alertTriangle', 20));
+    const texts = make('div');
+    texts.append(heading, text);
+    const content = make('div', 'confirm-content');
+    content.append(iconWrap, texts);
+
+    const cancel = make('button', 'btn-secondary', 'Cancelar');
+    cancel.type = 'button';
+    const confirm = make('button', danger ? 'btn-danger' : 'btn-primary', confirmLabel);
+    confirm.type = 'button';
+    const actions = make('div', 'modal-actions');
+    actions.append(cancel, confirm);
+
+    box.append(content, actions);
+    overlay.append(box);
+
+    // Cierra la ventana, devuelve el foco a donde estaba y responde
+    const finish = (answer) => {
+      overlay.remove();
+      previous?.focus?.();
+      resolve(answer);
+    };
+    confirm.addEventListener('click', () => finish(true));
+    cancel.addEventListener('click', () => finish(false));
+    overlay.addEventListener('click', (event) => {
+      event.stopPropagation(); // el clic no debe llegar a setupModals (cerraría otro modal)
+      if (event.target === overlay) finish(false);
+    });
+    overlay.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation(); // que no cierre también el modal de abajo
+        finish(false);
+      }
+    });
+
+    document.body.append(overlay);
+    confirm.focus();
+  });
+}
+
+// ─── Detalle de un registro ─────────────────────────────────────────────────
+// pairs = [['Nombre', 'Ana'], ['Estado', nodoBadge], ...]. Un valor vacío se ve como "—".
+export function renderDetails(container, pairs) {
+  const list = document.createElement('dl');
+  list.className = 'detail-grid';
+  for (const [label, value] of pairs) {
+    const item = document.createElement('div');
+    const term = document.createElement('dt');
+    term.textContent = label;
+    const data = document.createElement('dd');
+    if (value instanceof Node) data.append(value);
+    else data.textContent = value === null || value === undefined || value === '' ? '—' : value;
+    item.append(term, data);
+    list.append(item);
+  }
+  container.replaceChildren(list);
 }
 
 // ─── Aviso de la página ─────────────────────────────────────────────────────
