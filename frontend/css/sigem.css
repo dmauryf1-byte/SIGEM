@@ -810,6 +810,14 @@ body {
 }
 
 /* ─── Pantallas de lista: acciones, paginación, detalle y confirmación ──────── */
+/* Celda principal de una fila (ej. el nombre del cliente) */
+.cell-strong {
+  font-weight: 500;
+}
+/* Aviso de error general dentro de un formulario (los de cada campo van debajo del campo) */
+.form-alert {
+  margin-bottom: 16px;
+}
 /* Botones de cada fila (Ver, Editar, Desactivar, Activar) */
 .row-actions {
   display: flex;

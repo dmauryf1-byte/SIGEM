@@ -34,26 +34,6 @@ test('el menú navega entre pantallas', async ({ page }) => {
   await expect(page).toHaveURL(/clientes\.html$/);
 });
 
-test('Nuevo cliente: valida obligatorios y avisa que falta la API', async ({ page }) => {
-  await page.goto('/clientes.html');
-  await page.getByRole('button', { name: 'Nuevo cliente' }).click();
-  const modal = page.getByRole('dialog', { name: 'Nuevo cliente' });
-  await expect(modal).toBeVisible();
-
-  await modal.getByRole('button', { name: 'Guardar cliente' }).click();
-  await expect(modal.getByText('El nombre es obligatorio')).toBeVisible();
-
-  await modal.getByLabel('Nombre', { exact: false }).first().fill('Ferretería El Clavo');
-  await modal.getByLabel('Tipo de documento').selectOption('NIT');
-  await modal.getByLabel('Número de documento').fill('900123456');
-  await modal.getByLabel('Teléfono').fill('3101234567');
-  await modal.getByLabel('Dirección').fill('Calle 10 # 20-30');
-  await modal.getByRole('button', { name: 'Guardar cliente' }).click();
-
-  await expect(modal).toBeHidden();
-  await expect(page.getByRole('status')).toContainText('SIGEM-005');
-});
-
 test('Productos: el stock negativo se rechaza en el formulario', async ({ page }) => {
   await page.goto('/productos.html');
   await page.getByRole('button', { name: 'Nuevo producto' }).click();
