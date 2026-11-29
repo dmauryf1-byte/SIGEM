@@ -36,6 +36,8 @@
 
 ## Decisiones de alcance
 
+- **Orden 008 → 006 (2026-11-29):** desde SIGEM-018 cada producto exige un proveedor (`producto.id_proveedor` obligatorio), así que Proveedores (008) va antes de Productos (006). Orden de trabajo: 005 → 008 → 006 → 007 → 009 → 010 → …
+
 - **Proveedores (2026-10-25):** entra en v1 como módulo simple (SIGEM-008). El menú lo muestra después de Vendedores, con el icono de camión de la misma familia de iconos.
 
 ## Fuera de alcance de v1
