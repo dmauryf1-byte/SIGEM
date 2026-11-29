@@ -22,6 +22,23 @@ export function statusBadge(isActive) {
   return isActive ? badge('Activo', 'green') : badge('Inactivo', 'gray');
 }
 
+// ─── Celdas comunes ─────────────────────────────────────────────────────────
+// Texto en negrita para la primera columna (nombre o razón social)
+export function strongCell(text) {
+  return el('span', 'cell-strong', text);
+}
+
+// Documento abreviado para la tabla: "Cédula de ciudadanía" + "1020" → "CC 1020"
+const DOCUMENT_SHORT = {
+  NIT: 'NIT',
+  'Cédula de ciudadanía': 'CC',
+  'Cédula de extranjería': 'CE',
+  Pasaporte: 'PA',
+};
+export function documentLabel(type, number) {
+  return `${DOCUMENT_SHORT[type] ?? type} ${number}`;
+}
+
 // ─── Botón de ícono de una fila (Ver, Editar, Desactivar…) ─────────────────
 // tone: 'danger' (rojo) o 'success' (verde). label es lo que lee un lector de pantalla.
 export function iconButton({ icon: name, label, onClick, tone }) {

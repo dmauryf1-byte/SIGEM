@@ -5,35 +5,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy.orm import Session
 
-from app.modules.users import service as users_service
 from app.modules.users.models import Role
 
-PASSWORD = "clave-segura-123"
 URL = "/api/v1/customers"
-
-LoginAs = Callable[[Role], TestClient]
-
-
-@pytest.fixture
-def login_as(client: TestClient, db: Session) -> LoginAs:
-    """Crea un usuario del rol pedido e inicia sesión con él en el mismo cliente HTTP."""
-
-    def login(role: Role) -> TestClient:
-        username = "admin" if role is Role.ADMIN else "vendedor"
-        if users_service.get_by_username(db, username) is None:
-            users_service.create_user(
-                db, username=username, full_name="Ana Gómez", password=PASSWORD, role=role
-            )
-        client.cookies.clear()
-        response = client.post(
-            "/api/v1/auth/login", json={"username": username, "password": PASSWORD}
-        )
-        assert response.status_code == 200
-        return client
-
-    return login
+LoginAs = Callable[[Role], TestClient]  # fixture login_as de conftest.py
 
 
 def customer(**overrides: Any) -> dict[str, Any]:
@@ -175,6 +151,9 @@ def test_validacion_responde_422_con_el_campo(login_as: LoginAs, field: str, val
         ("Pasaporte", "AB123456", True),
         ("Pasaporte", "AB-123", False),
         ("NIT", "900123456", True),
+        ("NIT", "900.123.456.789.012-3", True),  # 21 con puntos, 17 normalizado: cabe
+        ("NIT", "9" * 16, False),  # más de 15 dígitos
+        ("Pasaporte", "A" * 21, False),  # más de 20 caracteres
     ],
 )
 def test_documento_segun_su_tipo(

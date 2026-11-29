@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.core.config import settings
 from app.core.db import Base, get_session
 from app.main import app
+from app.modules.users import service as users_service
+from app.modules.users.models import Role
 
 TEST_DATABASE = "sigem_test"
 ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
@@ -55,3 +57,27 @@ def client() -> Iterator[TestClient]:
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+PASSWORD = "clave-segura-123"
+LoginAs = Callable[[Role], TestClient]
+
+
+@pytest.fixture
+def login_as(client: TestClient, db: Session) -> LoginAs:
+    """Crea un usuario del rol pedido e inicia sesión con él en el mismo cliente HTTP."""
+
+    def login(role: Role) -> TestClient:
+        username = "admin" if role is Role.ADMIN else "vendedor"
+        if users_service.get_by_username(db, username) is None:
+            users_service.create_user(
+                db, username=username, full_name="Ana Gómez", password=PASSWORD, role=role
+            )
+        client.cookies.clear()
+        response = client.post(
+            "/api/v1/auth/login", json={"username": username, "password": PASSWORD}
+        )
+        assert response.status_code == 200
+        return client
+
+    return login

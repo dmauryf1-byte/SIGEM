@@ -14,7 +14,7 @@
 | 005 | Clientes ✅ | CRUD + desactivar, listado paginado y búsqueda; pantalla igual a Figma ([spec](specs/SIGEM-005.md)) | 004 | |
 | 006 | Productos e inventario | CRUD, IVA por producto (0/5/19 %), `CHECK (stock >= 0)`, ajuste manual de stock con motivo | 004 | ✔ inventory |
 | 007 | Vendedores | CRUD + desactivar | 004 | |
-| 008 | Proveedores | CRUD + desactivar, listado paginado y búsqueda; sin pantalla en Figma: reutiliza el patrón de lista de Vendedores | 004 | |
+| 008 | Proveedores ✅ | CRUD + desactivar, listado paginado y búsqueda; sin pantalla en Figma: reutiliza el patrón de lista ([spec](specs/SIGEM-008.md)) | 005 | |
 | 009 | Facturas | Crear factura + descontar stock en una transacción con `FOR UPDATE`, snapshot de items, anular con motivo, test de concurrencia, aviso DIAN | 005–007 | ✔ invoices |
 | 010 | Pagos | Pago ≤ saldo con factura bloqueada; estados Pendiente/Parcial/Pagada | 009 | ✔ payments |
 | 011 | Dashboard | KPIs y gráficas del prototipo (decidir SVG propio vs. Chart.js) | 009–010 | |
@@ -35,6 +35,8 @@
 4. Verificar en el navegador contra la captura del prototipo antes de cerrar la tarea.
 
 ## Decisiones de alcance
+
+- **Orden 008 → 006 (2026-11-29):** desde SIGEM-018 cada producto exige un proveedor (`producto.id_proveedor` obligatorio), así que Proveedores (008) va antes de Productos (006). Orden de trabajo: 005 → 008 → 006 → 007 → 009 → 010 → …
 
 - **Proveedores (2026-10-25):** entra en v1 como módulo simple (SIGEM-008). El menú lo muestra después de Vendedores, con el icono de camión de la misma familia de iconos.
 

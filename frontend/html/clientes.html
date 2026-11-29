@@ -73,7 +73,7 @@
                   <th scope="col">Acciones</th>
                 </tr>
               </thead>
-              <tbody id="tabla-clientes">
+              <tbody id="tabla">
                 <tr class="empty-row">
                   <td colspan="7">Cargando clientes...</td>
                 </tr>
@@ -156,7 +156,7 @@
                 class="form-input"
                 id="documento_id"
                 name="document_number"
-                maxlength="20"
+                maxlength="30"
                 type="text"
                 placeholder="900.123.456-1"
                 required
@@ -227,12 +227,7 @@
             </div>
           </div>
           <!-- Error general del backend (los de cada campo salen debajo del campo) -->
-          <div
-            class="alert alert-error form-alert"
-            id="form-cliente-alert"
-            role="alert"
-            hidden
-          ></div>
+          <div class="alert alert-error form-alert" id="form-alert" role="alert" hidden></div>
           <!-- Botones: Cancelar cierra el modal, Guardar valida y envía -->
           <div class="modal-actions">
             <button class="btn-secondary" type="button" data-close>Cancelar</button>
@@ -241,7 +236,7 @@
         </form>
       </div>
     </div>
-    <!-- Modal "Detalle del cliente": js/clientes.js pinta los datos dentro de #detalle-cliente -->
+    <!-- Modal "Detalle del cliente": shared/crud.js pinta los datos dentro de #detalle -->
     <div class="modal-overlay" id="modal-detalle" hidden>
       <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-title">
         <div class="modal-header">
@@ -264,7 +259,7 @@
           </button>
         </div>
         <div class="modal-body">
-          <div id="detalle-cliente"></div>
+          <div id="detalle"></div>
           <div class="modal-actions">
             <button class="btn-secondary" type="button" data-close>Cerrar</button>
           </div>

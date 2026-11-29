@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   debounce,
+  documentLabel,
   iconButton,
   renderPager,
   renderRows,
   statusBadge,
+  strongCell,
 } from '../../js/shared/list.js';
 
 beforeEach(() => document.body.replaceChildren());
@@ -120,5 +122,15 @@ describe('debounce', () => {
 
     expect(fn).toHaveBeenCalledOnce();
     expect(fn).toHaveBeenCalledWith('fer');
+  });
+});
+
+describe('celdas comunes', () => {
+  it('documento abreviado y nombre en negrita', () => {
+    expect(documentLabel('Cédula de ciudadanía', '1020')).toBe('CC 1020');
+    expect(documentLabel('NIT', '900-1')).toBe('NIT 900-1');
+    expect(documentLabel('Otro', '1')).toBe('Otro 1');
+    expect(strongCell('<b>Ana</b>').textContent).toBe('<b>Ana</b>');
+    expect(strongCell('Ana').className).toBe('cell-strong');
   });
 });
