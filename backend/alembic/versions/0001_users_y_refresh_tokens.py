@@ -13,6 +13,7 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
+# revision = id de esta migración; down_revision = la anterior (None: es la primera)
 revision: str = "0001"
 down_revision: str | None = None
 branch_labels: str | Sequence[str] | None = None
@@ -20,6 +21,7 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
+    """Lo que hace `alembic upgrade`: crear las tablas users y refresh_tokens."""
     op.create_table(
         "users",
         sa.Column("id", sa.Integer(), nullable=False),
@@ -54,5 +56,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Lo que hace `alembic downgrade`: deshacer upgrade (primero la tabla hija, con la FK)."""
     op.drop_table("refresh_tokens")
     op.drop_table("users")

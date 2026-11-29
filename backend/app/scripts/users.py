@@ -3,6 +3,9 @@
 uv run python -m app.scripts.users create --username admin --full-name "Ana" --role Administrador
 uv run python -m app.scripts.users unlock <usuario>
 uv run python -m app.scripts.users reset-password <usuario>
+
+Existe porque todavía no hay pantalla de Usuarios (llega con SIGEM-017). Este script no tiene
+reglas propias: llama a los mismos services que usará la API.
 """
 
 import argparse
@@ -21,6 +24,7 @@ from app.modules.users.models import Role
 
 
 def ask_new_password(prompt: Callable[[str], str] = getpass) -> str:
+    """Pide la contraseña dos veces. getpass no muestra lo que se escribe."""
     password = prompt("Contraseña nueva (mínimo 12 caracteres): ")
     if password != prompt("Repite la contraseña: "):
         raise AppError(422, "password_mismatch", "Las contraseñas no coinciden")
@@ -29,9 +33,12 @@ def ask_new_password(prompt: Callable[[str], str] = getpass) -> str:
 
 def run(
     argv: Sequence[str],
+    # Estos dos parámetros existen para los tests: les pasan una BD de prueba y respuestas fijas
     session_factory: Callable[[], Session] = SessionLocal,
     prompt: Callable[[str], str] = getpass,
 ) -> int:
+    """Lee los argumentos, ejecuta el comando y devuelve 0 (bien) o 1 (error)."""
+    # --- Definición de los comandos (argparse genera la ayuda con --help) ---
     parser = argparse.ArgumentParser(prog="python -m app.scripts.users")
     commands = parser.add_subparsers(dest="command", required=True)
     create = commands.add_parser("create", help="Crear un usuario")
@@ -46,6 +53,7 @@ def run(
     reset.add_argument("username")
     args = parser.parse_args(argv)
 
+    # --- Ejecución ---
     try:
         with session_factory() as session:
             if args.command == "create":
@@ -60,7 +68,8 @@ def run(
             elif args.command == "unlock":
                 user = service.unlock_user(session, args.username)
                 print(f"Usuario '{user.username}' desbloqueado.")
-            else:
+            else:  # reset-password
+                # Se comprueba antes de pedir la clave: no tiene sentido pedirla si no existe
                 if service.get_by_username(session, args.username) is None:
                     raise AppError(404, "user_not_found", "El usuario no existe")
                 user = auth_service.reset_password(
@@ -68,10 +77,11 @@ def run(
                 )
                 print(f"Contraseña de '{user.username}' cambiada; sus sesiones se cerraron.")
     except AppError as exc:
-        print(f"Error: {exc.message}", file=sys.stderr)
+        print(f"Error: {exc.message}", file=sys.stderr)  # stderr = salida de errores
         return 1
     return 0
 
 
+# Solo corre si se ejecuta el archivo directamente (no cuando un test lo importa)
 if __name__ == "__main__":
     sys.exit(run(sys.argv[1:]))

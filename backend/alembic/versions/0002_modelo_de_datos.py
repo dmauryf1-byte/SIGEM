@@ -14,24 +14,30 @@ from datetime import datetime
 import sqlalchemy as sa
 from alembic import op
 
+# Esta migración va después de la 0001: Alembic las encadena por down_revision
 revision: str = "0002"
 down_revision: str | None = "0001"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
+# Tipos reutilizados: dinero (§3.5) y porcentajes
 MONEY = sa.Numeric(14, 2)
 PERCENT = sa.Numeric(5, 2)
 
 
 def _activo() -> sa.Column[bool]:
+    """Columna `activo` (desactivar en vez de borrar, §3.9). Función para no repetirla."""
     return sa.Column("activo", sa.Boolean(), server_default=sa.true(), nullable=False)
 
 
 def _fecha(name: str) -> sa.Column[datetime]:
+    """Columna de fecha que MySQL llena sola con la hora actual."""
     return sa.Column(name, sa.DateTime(), server_default=sa.func.now(), nullable=False)
 
 
 def upgrade() -> None:
+    """Crea las 7 tablas en orden: primero las que no dependen de otras (clientes, proveedor,
+    vendedor), luego las que tienen FK hacia ellas (producto, factura, detalle, pagos)."""
     op.create_table(
         "clientes",
         sa.Column("id_cliente", sa.Integer(), nullable=False),
@@ -161,6 +167,7 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    """Borra las tablas en orden inverso: las hijas antes que las padres por las FK."""
     for table in (
         "pagos",
         "detalle_factura",
