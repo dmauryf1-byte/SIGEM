@@ -8,13 +8,14 @@
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.db import is_unique_violation
 from app.core.errors import AppError
 from app.core.pagination import PageParams
 from app.modules.customers import repository
 from app.modules.customers.models import Cliente
 from app.modules.customers.schemas import CustomerIn
 
-MYSQL_DUPLICATE_ENTRY = 1062  # código de error de MySQL para "valor repetido en un UNIQUE"
+DOCUMENT_CONSTRAINT = "uq_clientes_documento"  # índice único (tipo_documento, documento_id)
 
 
 def _not_found() -> AppError:
@@ -48,7 +49,7 @@ def _save(session: Session, cliente: Cliente) -> Cliente:
         session.commit()
     except IntegrityError as exc:
         session.rollback()
-        if exc.orig is not None and exc.orig.args[0] == MYSQL_DUPLICATE_ENTRY:
+        if is_unique_violation(exc, DOCUMENT_CONSTRAINT):
             raise _document_taken() from exc
         raise
     return cliente

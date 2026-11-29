@@ -9,6 +9,7 @@ Tres piezas:
 from collections.abc import Iterator
 
 from sqlalchemy import create_engine
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import settings
@@ -31,6 +32,22 @@ def get_session() -> Iterator[Session]:
     """
     with SessionLocal() as session:
         yield session  # FastAPI usa la sesión en el endpoint y luego vuelve aquí a cerrarla
+
+
+MYSQL_DUPLICATE_ENTRY = 1062  # código de MySQL para "valor repetido en un índice UNIQUE"
+
+
+def is_unique_violation(exc: IntegrityError, constraint: str) -> bool:
+    """True si MySQL rechazó la escritura por repetir un valor en ESA restricción única.
+
+    Mirar el nombre evita reportar como "documento repetido" otro error de integridad
+    (otra restricción única, una FK, un NOT NULL…). MySQL lo incluye en el mensaje:
+    "Duplicate entry 'NIT-900' for key 'clientes.uq_clientes_documento'".
+    """
+    if exc.orig is None or not exc.orig.args:
+        return False
+    code, message = exc.orig.args[0], str(exc.orig.args[-1])
+    return code == MYSQL_DUPLICATE_ENTRY and f".{constraint}'" in message
 
 
 class Base(DeclarativeBase):

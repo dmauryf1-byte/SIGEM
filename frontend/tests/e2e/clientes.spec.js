@@ -95,3 +95,19 @@ test('un Administrador desactiva y reactiva el cliente', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('activado');
   await expect(table).toContainText('Activo');
 });
+
+test('los tipos de documento con tilde se guardan (la página viaja en UTF-8)', async ({ page }) => {
+  await login(page, 'e2e');
+  await page.getByRole('button', { name: 'Nuevo cliente' }).click();
+  const modal = page.getByRole('dialog', { name: 'Nuevo cliente' });
+  await modal.getByLabel(/^Nombre/).fill(`Persona E2E ${RUN}`);
+  await modal.getByLabel('Tipo de documento').selectOption('Cédula de ciudadanía');
+  await modal.getByLabel('Número de documento').fill(`1${RUN}`);
+  await modal.getByLabel('Teléfono').fill('3101234567');
+  await modal.getByLabel('Dirección').fill('Calle 1');
+  await modal.getByRole('button', { name: 'Guardar cliente' }).click();
+
+  await expect(modal).toBeHidden();
+  await page.getByLabel('Buscar clientes').fill(`1${RUN}`);
+  await expect(page.getByRole('table', { name: 'Clientes' })).toContainText(`CC 1${RUN}`);
+});
