@@ -39,6 +39,12 @@ export function documentLabel(type, number) {
   return `${DOCUMENT_SHORT[type] ?? type} ${number}`;
 }
 
+// Dinero para mostrar: "$28.500" (separador de miles es-CO, sin decimales; DESIGN.md §3).
+// Solo para mostrar: los cálculos con dinero los hace siempre el backend (AGENTS.md §3.5).
+export function money(value) {
+  return `$${Number(value).toLocaleString('es-CO', { maximumFractionDigits: 0 })}`;
+}
+
 // ─── Botón de ícono de una fila (Ver, Editar, Desactivar…) ─────────────────
 // tone: 'danger' (rojo) o 'success' (verde). label es lo que lee un lector de pantalla.
 export function iconButton({ icon: name, label, onClick, tone }) {

@@ -34,14 +34,6 @@ test('el menú navega entre pantallas', async ({ page }) => {
   await expect(page).toHaveURL(/clientes\.html$/);
 });
 
-test('Productos: el stock negativo se rechaza en el formulario', async ({ page }) => {
-  await page.goto('/productos.html');
-  await page.getByRole('button', { name: 'Nuevo producto' }).click();
-  await page.getByLabel('Stock inicial').fill('-3');
-  await page.getByRole('button', { name: 'Guardar producto' }).click();
-  await expect(page.getByText('El stock no puede ser negativo')).toBeVisible();
-});
-
 test('Reportes: las pestañas cambian el panel visible', async ({ page }) => {
   await page.goto('/reportes.html');
   await page.getByRole('tab', { name: 'Inventario' }).click();

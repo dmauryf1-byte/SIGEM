@@ -40,10 +40,19 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
  *   modal: 'modal-cliente', form: 'form-cliente',
  *   canEdit: (user) => true,           quién crea y edita (solo la vista; el backend decide)
  *   canToggle: (user) => true,         quién desactiva y activa
+ *
+ *   Opcionales (para pantallas con algo extra, ej. Productos):
+ *   toForm: (item) => valores,         cómo se llena el formulario al editar (por defecto: item)
+ *   toPayload: (values, item) => body, qué se envía a la API (por defecto: los valores tal cual)
+ *   onFormOpen: async (item) => {},    preparar el formulario antes de mostrarlo (item null = nuevo)
+ *   extraActions: (item, reload, user) => [botones], acciones propias de cada fila
+ *   onDetail: async (item) => node,    algo más para el detalle (ej. últimos movimientos)
  * }
  */
 export async function startCrudScreen(config) {
   const { api, noun, nameOf } = config;
+  const toForm = config.toForm ?? ((item) => item);
+  const toPayload = config.toPayload ?? ((values) => values);
   const Noun = capitalize(noun.one);
 
   // ─── Marco de la página ───────────────────────────────────────────────────
@@ -85,6 +94,7 @@ export async function startCrudScreen(config) {
         iconButton({ icon: 'edit', label: `Editar ${name}`, onClick: () => openForm(item) }),
       );
     }
+    if (config.extraActions) box.append(...config.extraActions(item, load, user));
     if (canToggle) {
       box.append(
         item.is_active
@@ -106,7 +116,9 @@ export async function startCrudScreen(config) {
   }
 
   // ─── Cargar el listado ────────────────────────────────────────────────────
+  let loadTicket = 0; // solo pinta la respuesta de la última carga pedida
   async function load() {
+    const ticket = ++loadTicket;
     const params = new URLSearchParams({ page: state.page, size: PAGE_SIZE });
     if (state.q) params.set('q', state.q);
     if (state.status) params.set('status', state.status);
@@ -117,6 +129,7 @@ export async function startCrudScreen(config) {
       return;
     }
     const data = await response.json();
+    if (ticket !== loadTicket) return; // llegó tarde: ya se pidió otra búsqueda o página
 
     // Si la página quedó vacía (ej. tras filtrar), volvemos a la última que tenga datos
     const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
@@ -151,21 +164,39 @@ export async function startCrudScreen(config) {
   }
 
   // ─── Ver detalle ──────────────────────────────────────────────────────────
-  function showDetail(item) {
-    renderDetails(document.getElementById('detalle'), [
-      ...config.details(item),
-      ['Estado', statusBadge(item.is_active)],
-    ]);
+  let detailTicket = 0; // cuál detalle es el último que se abrió
+  async function showDetail(item) {
+    const ticket = ++detailTicket;
+    const box = document.getElementById('detalle');
+    renderDetails(box, [...config.details(item), ['Estado', statusBadge(item.is_active)]]);
     openModal('modal-detalle');
+    if (!config.onDetail) return;
+    const extra = await config.onDetail(item);
+    // Si mientras llegaba la respuesta se abrió otro detalle, esta ya no le corresponde
+    if (extra && ticket === detailTicket) box.append(extra);
   }
 
   // ─── Crear y editar (el mismo formulario) ────────────────────────────────
-  function openForm(item) {
+  // Mientras onFormOpen espera al servidor se ignoran otros clics: si no, una respuesta tardía
+  // podría llenar el formulario con un registro y guardar sobre otro
+  let opening = false;
+  async function openForm(item) {
+    if (opening) return;
+    opening = true;
+    try {
+      await prepareForm(item);
+    } finally {
+      opening = false;
+    }
+  }
+
+  async function prepareForm(item) {
     editing = item;
     formTitle.textContent = item ? `Editar ${noun.one}` : `Nuevo ${noun.one}`;
     clearForm(form);
     formAlert.hidden = true;
-    if (item) fillForm(form, item);
+    if (config.onFormOpen) await config.onFormOpen(item);
+    if (item) fillForm(form, toForm(item));
     openModal(config.modal);
   }
 
@@ -174,7 +205,7 @@ export async function startCrudScreen(config) {
     formAlert.hidden = true;
     const response = await apiFetch(editing ? `${api}/${editing.id}` : api, {
       method: editing ? 'PUT' : 'POST',
-      json: readForm(form),
+      json: toPayload(readForm(form), editing),
     });
 
     if (!response.ok) {
@@ -237,6 +268,8 @@ export async function startCrudScreen(config) {
     load();
   });
 
+  // Lo que se escribió mientras se verificaba la sesión (antes de escuchar 'input') también cuenta
+  state.q = search.value.trim();
   load();
   return { user, reload: load };
 }

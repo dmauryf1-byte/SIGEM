@@ -864,6 +864,77 @@ body {
   font-weight: 500;
   color: var(--text);
 }
+/* Texto de ayuda bajo un campo (gris, más pequeño que la etiqueta) */
+.form-help {
+  font-size: 12px;
+  color: var(--text-subtle);
+  margin-top: 4px;
+}
+/* Stock en la tabla de productos: verde, ámbar ("bajo" hasta 5) o rojo ("Sin stock") */
+.stock-ok,
+.stock-low,
+.stock-out {
+  font-weight: 600;
+}
+.stock-ok {
+  color: var(--success);
+}
+.stock-low {
+  color: var(--warning);
+}
+.stock-out {
+  color: var(--danger);
+}
+.stock-note {
+  margin-left: 6px;
+  font-size: 11px;
+}
+/* Modal "Ajustar stock": producto y unidades actuales */
+.adjust-current {
+  margin-bottom: 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+/* Detalle de producto: últimos movimientos de stock */
+.movements {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-bottom: 20px;
+}
+.movements-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 8px;
+}
+.movements-empty {
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+.movements-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-body);
+}
+.movements-list li {
+  display: flex;
+  gap: 10px;
+}
+.movement-in,
+.movement-out {
+  min-width: 40px;
+  font-weight: 600;
+}
+.movement-in {
+  color: var(--success);
+}
+.movement-out {
+  color: var(--danger);
+}
 /* Confirmación de 400 px con círculo de ícono de 44 px (rojo si es destructiva, ámbar si no) */
 .modal-box.confirm-box {
   width: 400px;

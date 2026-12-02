@@ -23,3 +23,11 @@ def get_by_username_for_update(session: Session, username: str) -> User | None:
 def add(session: Session, user: User) -> None:
     session.add(user)
     session.flush()  # envía el INSERT ya: si el username está repetido, falla aquí
+
+
+def names_by_id(session: Session, ids: set[int]) -> dict[int, str]:
+    """{id: nombre completo} de los usuarios pedidos (ej. quién hizo un ajuste de stock)."""
+    if not ids:
+        return {}
+    rows = session.execute(select(User.id, User.full_name).where(User.id.in_(ids)))
+    return {row.id: row.full_name for row in rows}

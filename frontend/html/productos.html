@@ -41,19 +41,25 @@
                 </svg>
                 <input
                   class="form-input"
+                  id="buscar"
                   type="search"
+                  maxlength="100"
                   placeholder="Buscar por nombre o proveedor..."
                   aria-label="Buscar productos"
                 />
               </div>
-              <!-- Botones de filtro: el azul es el que está aplicado -->
-              <div class="chips" role="group" aria-label="Filtrar">
-                <button class="chip active" type="button" aria-pressed="true">Todos</button
-                ><button class="chip" type="button" aria-pressed="false">Activo</button
-                ><button class="chip" type="button" aria-pressed="false">Inactivo</button>
+              <!-- data-status es el filtro que se le pide al backend (vacío = todos) -->
+              <div class="chips" id="filtro-estado" role="group" aria-label="Filtrar">
+                <button class="chip active" type="button" aria-pressed="true" data-status="">
+                  Todos</button
+                ><button class="chip" type="button" aria-pressed="false" data-status="active">
+                  Activo</button
+                ><button class="chip" type="button" aria-pressed="false" data-status="inactive">
+                  Inactivo
+                </button>
               </div>
             </div>
-            <!-- Tabla del listado: las filas llegan del backend cuando el módulo tenga API -->
+            <!-- Tabla del listado: shared/crud.js la llena con lo que responde /api/v1/products -->
             <table class="table-base" aria-label="Productos">
               <thead>
                 <tr>
@@ -66,12 +72,14 @@
                   <th scope="col">Acciones</th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody id="tabla">
                 <tr class="empty-row">
-                  <td colspan="7">Aún no hay productos registrados</td>
+                  <td colspan="7">Cargando productos...</td>
                 </tr>
               </tbody>
             </table>
+            <!-- Pie de la tabla: "Mostrando 1–20 de 57" y los botones de página -->
+            <div class="table-footer pager" id="paginacion" hidden></div>
           </section>
         </main>
       </div>
@@ -109,7 +117,8 @@
               <input
                 class="form-input"
                 id="nombre"
-                name="nombre"
+                name="name"
+                maxlength="45"
                 type="text"
                 placeholder="Resma papel carta 500 hojas"
                 required
@@ -125,12 +134,12 @@
               <select
                 class="form-input select-input"
                 id="id_proveedor"
-                name="id_proveedor"
+                name="supplier_id"
                 required
                 data-error="Elige un proveedor"
                 aria-describedby="id_proveedor-error"
               >
-                <option value="">Primero registra un proveedor</option>
+                <option value="">Cargando proveedores...</option>
               </select>
               <div class="form-error" id="id_proveedor-error" hidden></div>
             </div>
@@ -141,7 +150,7 @@
               <input
                 class="form-input"
                 id="precio_compra"
-                name="precio_compra"
+                name="purchase_price"
                 type="number"
                 placeholder="20000"
                 required
@@ -160,7 +169,7 @@
               <input
                 class="form-input"
                 id="precio_venta"
-                name="precio_venta"
+                name="sale_price"
                 type="number"
                 placeholder="28500"
                 required
@@ -179,19 +188,19 @@
               <select
                 class="form-input select-input"
                 id="porcentaje_iva"
-                name="porcentaje_iva"
+                name="vat_rate"
                 required
                 data-error="Elige la tarifa de IVA"
                 aria-describedby="porcentaje_iva-error"
               >
                 <option value="">Seleccionar...</option>
-                <option>0 %</option>
-                <option>5 %</option>
-                <option>19 %</option>
+                <option value="0">0 %</option>
+                <option value="5">5 %</option>
+                <option value="19">19 %</option>
               </select>
               <div class="form-error" id="porcentaje_iva-error" hidden></div>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="grupo-stock">
               <label class="form-label" for="stock"
                 >Stock inicial<span class="form-required" aria-hidden="true">*</span></label
               >
@@ -211,10 +220,118 @@
               <div class="form-error" id="stock-error" hidden></div>
             </div>
           </div>
+          <!-- Error general del backend (los de cada campo salen debajo del campo) -->
+          <div class="alert alert-error form-alert" id="form-alert" role="alert" hidden></div>
           <!-- Botones: Cancelar cierra el modal, Guardar valida y envía -->
           <div class="modal-actions">
             <button class="btn-secondary" type="button" data-close>Cancelar</button>
             <button class="btn-primary" type="submit">Guardar producto</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- Modal "Detalle del producto": shared/crud.js pinta los datos dentro de #detalle -->
+    <div class="modal-overlay" id="modal-detalle" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-detalle-title">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-detalle-title">Detalle del producto</h2>
+          <button class="btn-icon" type="button" data-close aria-label="Cerrar">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div id="detalle"></div>
+          <div class="modal-actions">
+            <button class="btn-secondary" type="button" data-close>Cerrar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Modal "Ajustar stock" (solo Administrador): cantidad + o − y motivo obligatorio.
+         El backend bloquea la fila del producto y nunca deja el stock negativo (AGENTS.md §3.2) -->
+    <div class="modal-overlay" id="modal-ajuste" hidden>
+      <div
+        class="modal-box small"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-ajuste-title"
+      >
+        <div class="modal-header">
+          <h2 class="modal-title" id="modal-ajuste-title">Ajustar stock</h2>
+          <button class="btn-icon" type="button" data-close aria-label="Cerrar">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <form class="modal-body" id="form-ajuste" novalidate>
+          <!-- Producto y stock actual: los pinta js/productos.js -->
+          <p class="adjust-current" id="ajuste-actual"></p>
+          <div class="form-group">
+            <label class="form-label" for="ajuste-cantidad"
+              >Cantidad<span class="form-required" aria-hidden="true">*</span></label
+            >
+            <input
+              class="form-input"
+              id="ajuste-cantidad"
+              name="quantity"
+              type="number"
+              step="1"
+              placeholder="Ej. 10 para sumar o -3 para restar"
+              required
+              data-error="Escribe cuántas unidades entran (+) o salen (−)"
+              aria-describedby="ajuste-cantidad-ayuda ajuste-cantidad-error"
+            />
+            <div class="form-help" id="ajuste-cantidad-ayuda">
+              Positivo suma unidades; negativo las resta.
+            </div>
+            <div class="form-error" id="ajuste-cantidad-error" hidden></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ajuste-motivo"
+              >Motivo<span class="form-required" aria-hidden="true">*</span></label
+            >
+            <input
+              class="form-input"
+              id="ajuste-motivo"
+              name="reason"
+              type="text"
+              maxlength="255"
+              placeholder="Conteo físico, producto dañado, devolución…"
+              required
+              data-error="El motivo es obligatorio"
+              aria-describedby="ajuste-motivo-error"
+            />
+            <div class="form-error" id="ajuste-motivo-error" hidden></div>
+          </div>
+          <div class="alert alert-error form-alert" id="ajuste-alert" role="alert" hidden></div>
+          <div class="modal-actions">
+            <button class="btn-secondary" type="button" data-close>Cancelar</button>
+            <button class="btn-primary" type="submit">Guardar ajuste</button>
           </div>
         </form>
       </div>
