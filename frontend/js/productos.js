@@ -46,11 +46,14 @@ function stockCell(stock) {
 // Solo los activos. Al editar, si el producto tiene un proveedor ya inactivo, se agrega
 // también (el backend permite conservarlo, no asignarlo de nuevo).
 async function loadSuppliers(item) {
-  const response = await apiFetch('/api/v1/suppliers?status=active&size=100');
   const options = [];
-  if (response.ok) {
-    const { items } = await response.json();
+  // La API entrega de a 100 como máximo: se piden páginas hasta tenerlos todos
+  for (let page = 1; ; page += 1) {
+    const response = await apiFetch(`/api/v1/suppliers?status=active&size=100&page=${page}`);
+    if (!response.ok) break;
+    const { items, total } = await response.json();
     for (const supplier of items) options.push([supplier.id, supplier.business_name]);
+    if (items.length === 0 || page * 100 >= total) break;
   }
   if (item && !options.some(([id]) => id === item.supplier_id)) {
     options.push([item.supplier_id, `${item.supplier_name} (inactivo)`]);
