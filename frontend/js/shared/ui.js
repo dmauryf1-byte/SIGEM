@@ -64,6 +64,9 @@ function fieldError(input) {
   if (value !== '' && input.min !== '' && Number(value) < Number(input.min)) {
     return input.dataset.minError || `El valor mínimo es ${input.min}`;
   }
+  if (value !== '' && input.max !== '' && Number(value) > Number(input.max)) {
+    return input.dataset.maxError || `El valor máximo es ${input.max}`;
+  }
   return '';
 }
 

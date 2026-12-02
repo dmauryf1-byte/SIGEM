@@ -1,9 +1,9 @@
-"""Tabla `vendedor`: quién hace cada venta y su porcentaje de comisión (API en SIGEM-008)."""
+"""Tabla `vendedor`: quién hace cada venta y su porcentaje de comisión (API en SIGEM-007)."""
 
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, Numeric, String, func, true
+from sqlalchemy import CheckConstraint, DateTime, Numeric, String, UniqueConstraint, func, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
@@ -16,6 +16,8 @@ class Vendedor(Base):
         CheckConstraint(
             "porcentaje_comision BETWEEN 0 AND 100", name="ck_vendedor_porcentaje_comision"
         ),
+        # Migración 0004 (SIGEM-007): el mismo documento no se registra dos veces
+        UniqueConstraint("tipo_documento", "documento_id", name="uq_vendedor_documento"),
     )
 
     id_vendedor: Mapped[int] = mapped_column(primary_key=True)
