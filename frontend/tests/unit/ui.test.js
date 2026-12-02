@@ -63,6 +63,21 @@ describe('validateForm', () => {
     expect(stockError.textContent).toBe('El stock no puede ser negativo');
   });
 
+  it('rechaza números sobre el máximo y acepta el límite', () => {
+    const [rate, rateError] = input('rate', {
+      type: 'number',
+      max: '100',
+      'data-max-error': 'La comisión no puede ser mayor a 100',
+    });
+    form.append(rate, rateError);
+
+    rate.value = '100.5';
+    expect(validateForm(form)).toBe(false);
+    expect(rateError.textContent).toBe('La comisión no puede ser mayor a 100');
+    rate.value = '100';
+    expect(validateForm(form)).toBe(true);
+  });
+
   it('acepta el formulario correcto y borra errores anteriores', () => {
     const [nombre, nombreError] = input('nombre', { required: true });
     form.append(nombre, nombreError);

@@ -17,6 +17,7 @@ from app.core.errors import AppError, app_error_handler, validation_error_handle
 from app.modules.auth.router import router as auth_router
 from app.modules.customers.router import router as customers_router
 from app.modules.products.router import router as products_router
+from app.modules.salespeople.router import router as salespeople_router
 from app.modules.suppliers.router import router as suppliers_router
 
 # Solo la API: las páginas las sirve Flask (web/app.py) y le reenvía /api (ADR-0004)
@@ -35,3 +36,4 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(customers_router, prefix="/api/v1")  # /api/v1/customers (SIGEM-005)
 app.include_router(suppliers_router, prefix="/api/v1")  # /api/v1/suppliers (SIGEM-008)
 app.include_router(products_router, prefix="/api/v1")  # /api/v1/products (SIGEM-006)
+app.include_router(salespeople_router, prefix="/api/v1")  # /api/v1/salespeople (SIGEM-007)

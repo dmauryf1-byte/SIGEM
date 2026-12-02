@@ -166,4 +166,5 @@ cd frontend && npx playwright test
 - **SIGEM-005 completada:** API `/api/v1/customers` (paginación, búsqueda, filtro por estado, crear, editar; desactivar/activar solo Administrador) y pantalla Clientes conectada. `core/pagination.py` y `frontend/js/shared/list.js` quedan para 006–008.
 - **SIGEM-008 completada:** API `/api/v1/suppliers` (listar y ver ambos roles; crear, editar, desactivar solo Administrador) y pantalla Proveedores. Validaciones comunes en `core/validation.py` y pantallas de lista en `frontend/js/shared/crud.js`. Va antes de 006 porque todo producto exige proveedor.
 - **SIGEM-006 completada:** API `/api/v1/products` (listar y ver ambos roles; crear, editar, desactivar y ajustar stock solo Administrador), historial en `movimiento_inventario` (migración 0003), ajustes con `SELECT … FOR UPDATE` y test de concurrencia, `core/money.py`. Pantalla Productos con stock por colores, ajuste de stock y últimos movimientos.
-- **Siguiente:** SIGEM-007 (Vendedores), en el orden de `docs/PLAN.md`.
+- **SIGEM-007 completada:** API `/api/v1/salespeople` (listar y ver ambos roles; crear, editar, desactivar solo Administrador), comisión `Decimal` 0–100, documento único con la migración 0004, sin NIT (un vendedor es una persona). Pantalla Vendedores conectada.
+- **Siguiente:** SIGEM-009 (Facturas con descuento de stock), en el orden de `docs/PLAN.md`.
