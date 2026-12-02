@@ -46,7 +46,7 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
  *   toPayload: (values, item) => body, qué se envía a la API (por defecto: los valores tal cual)
  *   onFormOpen: async (item) => {},    preparar el formulario antes de mostrarlo (item null = nuevo)
  *   extraActions: (item, reload, user) => [botones], acciones propias de cada fila
- *   onDetail: async (item, box) => {}, agregar algo al detalle (ej. últimos movimientos)
+ *   onDetail: async (item) => node,    algo más para el detalle (ej. últimos movimientos)
  * }
  */
 export async function startCrudScreen(config) {
@@ -161,15 +161,33 @@ export async function startCrudScreen(config) {
   }
 
   // ─── Ver detalle ──────────────────────────────────────────────────────────
+  let detailTicket = 0; // cuál detalle es el último que se abrió
   async function showDetail(item) {
+    const ticket = ++detailTicket;
     const box = document.getElementById('detalle');
     renderDetails(box, [...config.details(item), ['Estado', statusBadge(item.is_active)]]);
     openModal('modal-detalle');
-    if (config.onDetail) await config.onDetail(item, box);
+    if (!config.onDetail) return;
+    const extra = await config.onDetail(item);
+    // Si mientras llegaba la respuesta se abrió otro detalle, esta ya no le corresponde
+    if (extra && ticket === detailTicket) box.append(extra);
   }
 
   // ─── Crear y editar (el mismo formulario) ────────────────────────────────
+  // Mientras onFormOpen espera al servidor se ignoran otros clics: si no, una respuesta tardía
+  // podría llenar el formulario con un registro y guardar sobre otro
+  let opening = false;
   async function openForm(item) {
+    if (opening) return;
+    opening = true;
+    try {
+      await prepareForm(item);
+    } finally {
+      opening = false;
+    }
+  }
+
+  async function prepareForm(item) {
     editing = item;
     formTitle.textContent = item ? `Editar ${noun.one}` : `Nuevo ${noun.one}`;
     clearForm(form);

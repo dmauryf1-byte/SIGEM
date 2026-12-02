@@ -102,3 +102,62 @@ test('un Vendedor solo consulta productos', async ({ page }) => {
     'Compra de reposición',
   );
 });
+
+// Respuestas lentas: la primera petición que coincide tarda; las demás pasan de inmediato
+async function delayFirst(page, pattern) {
+  let first = true;
+  await page.route(pattern, async (route) => {
+    if (first) {
+      first = false;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+    await route.continue();
+  });
+}
+
+test('una respuesta lenta no mezcla dos productos al editar ni en el detalle', async ({ page }) => {
+  const OTHER = `Carpeta E2E ${RUN}`;
+  await login(page, 'e2e-admin');
+  const suppliers = await page.request.get(`/api/v1/suppliers?q=${RUN}`);
+  const [{ id: supplierId }] = (await suppliers.json()).items;
+  const created = await page.request.post('/api/v1/products', {
+    data: {
+      name: OTHER,
+      supplier_id: supplierId,
+      purchase_price: '1000',
+      sale_price: '1500',
+      vat_rate: 0,
+      stock: 0,
+    },
+  });
+  expect(created.status()).toBe(201);
+  await page.goto('/productos.html');
+  await expect(page.getByText(/^Mostrando/)).toBeVisible(); // la lista cargó: el buscador ya escucha
+  await page.getByLabel('Buscar productos').fill(RUN);
+  const table = page.getByRole('table', { name: 'Productos' });
+  await expect(table.getByRole('row')).toHaveCount(3);
+
+  // Editar: el primer clic espera la lista de proveedores; el segundo no debe colarse
+  await delayFirst(page, '**/api/v1/suppliers?*');
+  await page.getByRole('button', { name: `Editar ${NAME}` }).click();
+  await page.getByRole('button', { name: `Editar ${OTHER}` }).click();
+  const edit = page.getByRole('dialog', { name: 'Editar producto' });
+  await expect(edit.getByLabel(/^Nombre del producto/)).toHaveValue(NAME);
+  await page.waitForTimeout(2000); // deja llegar la respuesta lenta
+  await expect(edit.getByLabel(/^Nombre del producto/)).toHaveValue(NAME);
+  await edit.getByLabel(/^Precio de venta/).fill('31000');
+  await edit.getByRole('button', { name: 'Guardar producto' }).click();
+  await expect(table).toContainText('$31.000');
+  await expect(table).toContainText(OTHER);
+  await expect(table).toContainText('$1.500');
+
+  // Detalle: los movimientos de un producto no aparecen en el detalle de otro
+  await delayFirst(page, '**/stock-movements?*');
+  await page.getByRole('button', { name: `Ver ${NAME}` }).click();
+  const detail = page.getByRole('dialog', { name: 'Detalle del producto' });
+  await detail.getByRole('button', { name: 'Cerrar' }).last().click();
+  await page.getByRole('button', { name: `Ver ${OTHER}` }).click();
+  await expect(detail).toContainText('Sin movimientos todavía');
+  await page.waitForTimeout(2000);
+  await expect(detail).not.toContainText('Compra de reposición');
+});

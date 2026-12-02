@@ -140,11 +140,11 @@ await startCrudScreen({
       : [],
 
   // En el detalle: los últimos 5 movimientos de stock
-  onDetail: async (p, box) => {
+  onDetail: async (p) => {
     const response = await apiFetch(`${API}/${p.id}/stock-movements?size=5`);
-    if (!response.ok) return;
+    if (!response.ok) return null;
     const { items } = await response.json();
-    box.append(movementsList(items));
+    return movementsList(items);
   },
 });
 
