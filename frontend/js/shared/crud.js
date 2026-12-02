@@ -116,7 +116,9 @@ export async function startCrudScreen(config) {
   }
 
   // ─── Cargar el listado ────────────────────────────────────────────────────
+  let loadTicket = 0; // solo pinta la respuesta de la última carga pedida
   async function load() {
+    const ticket = ++loadTicket;
     const params = new URLSearchParams({ page: state.page, size: PAGE_SIZE });
     if (state.q) params.set('q', state.q);
     if (state.status) params.set('status', state.status);
@@ -127,6 +129,7 @@ export async function startCrudScreen(config) {
       return;
     }
     const data = await response.json();
+    if (ticket !== loadTicket) return; // llegó tarde: ya se pidió otra búsqueda o página
 
     // Si la página quedó vacía (ej. tras filtrar), volvemos a la última que tenga datos
     const lastPage = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
@@ -265,6 +268,8 @@ export async function startCrudScreen(config) {
     load();
   });
 
+  // Lo que se escribió mientras se verificaba la sesión (antes de escuchar 'input') también cuenta
+  state.q = search.value.trim();
   load();
   return { user, reload: load };
 }
